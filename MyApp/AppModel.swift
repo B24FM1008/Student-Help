@@ -36,20 +36,20 @@ final class AppModel: ObservableObject {
         }
         let requestGeneration = generation
         do {
-            let data = try await api.request(endpoint.path, token: endpoint.requiresLogin ? session?.accessToken : nil)
+            let rows = try await api.load(endpoint, token: endpoint.requiresLogin ? session?.accessToken : nil)
             try Task.checkCancellation()
             guard !endpoint.requiresLogin || generation == requestGeneration else { throw CancellationError() }
-            return try api.rows(from: data)
+            return rows
         } catch let error as APIError where error.status == 401 && endpoint.requiresLogin {
             guard let current = session, requestGeneration == generation else { throw error }
             do {
                 let renewed = try await api.refresh(current.refreshToken)
                 guard requestGeneration == generation else { throw CancellationError() }
                 session = Session(accessToken: renewed.accessToken, refreshToken: renewed.refreshToken, firstName: current.firstName)
-                let data = try await api.request(endpoint.path, token: renewed.accessToken)
+                let rows = try await api.load(endpoint, token: renewed.accessToken)
                 try Task.checkCancellation()
                 guard requestGeneration == generation else { throw CancellationError() }
-                return try api.rows(from: data)
+                return rows
             } catch {
                 if requestGeneration == generation { logout() }
                 throw error
