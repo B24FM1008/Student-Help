@@ -1,0 +1,6 @@
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.DS_Store
+# Firebase тохиргоог repo-д оруулахгүй байх нь зөв
+UniMate/GoogleService-Info.plist
